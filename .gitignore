@@ -1,0 +1,22 @@
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments (just in case you add one later)
+venv/
+env/
+.venv/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Log files  --  You can add these log files to your gitignore when using this authguard for a live enviroment
+# mine is still here just to serve as an example
+# *.log
+# mock_sys.log
+
+# Editor directories and files
+.vscode/
+.idea/
