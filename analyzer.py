@@ -1,51 +1,21 @@
-import re
-import sys
+log_file = "mock_sys.log"
 
-# ANSI Escape codes for terminal colors
-RED = '\033[91m'
-YELLOW = '\033[93m'
-CYAN = '\033[96m'
-RESET = '\033[0m'
+print("Starting to read the logs...\n")
 
-def analyze_logs(file_path):
-    # Regex patterns for common sysadmin anomalies
-    failed_login_pattern = re.compile(r"Failed password for .* from (\d+\.\d+\.\d+\.\d+)")
-    permission_denied_pattern = re.compile(r"DENIED|FAILED SU")
-    group_change_pattern = re.compile(r"group added|chown")
+with open(log_file, 'r', encoding='utf-8') as file:
+    
+    for line in file:
 
-    failed_logins = 0
-    permission_errors = 0
+        if "Failed password" in line:
+            print("🚨 CRITICAL: Someone typed the wrong password!")
+            print(line.strip()) # .strip() just removes extra blank spaces
 
-    try:
-        with open(file_path, 'r') as file:
-            print(f"{CYAN}--- Starting Log Analysis on {file_path} ---{RESET}\n")
-            
-            for line in file:
-                line = line.strip()
-                
-                # Check for failed SSH logins
-                if failed_login_pattern.search(line):
-                    print(f"{RED}[CRITICAL] Failed Login Detected:{RESET} {line}")
-                    failed_logins += 1
-                
-                # Check for permission or privilege escalation failures
-                elif permission_denied_pattern.search(line):
-                    print(f"{RED}[ALERT] Permission/Escalation Failure:{RESET} {line}")
-                    permission_errors += 1
-                
-                # Check for group/ownership modifications
-                elif group_change_pattern.search(line):
-                    print(f"{YELLOW}[INFO] Ownership/Group Modification:{RESET} {line}")
+        elif "DENIED" in line or "FAILED SU" in line:
+            print("🛑 ALERT: Someone tried to do something they aren't allowed to!")
+            print(line.strip())
 
-            # Print Summary
-            print(f"\n{CYAN}--- Analysis Complete ---{RESET}")
-            print(f"Total Failed Logins: {failed_logins}")
-            print(f"Total Permission Alerts: {permission_errors}")
+        elif "group" in line:
+            print("⚠️ INFO: Someone changed a user group!")
+            print(line.strip())
 
-    except FileNotFoundError:
-        print(f"{RED}Error: Could not find log file at {file_path}{RESET}")
-
-if __name__ == "__main__":
-    # If a file is passed via command line, use it; otherwise default to our mock file
-    log_file = sys.argv[1] if len(sys.argv) > 1 else "mock_sys.log"
-    analyze_logs(log_file)
+print("\nFinished reading the logs.")
